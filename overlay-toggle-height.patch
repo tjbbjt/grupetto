@@ -1,0 +1,14 @@
+diff --git a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
+index 1004c29..2c9c25f 100644
+--- a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
++++ b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
+@@ -706,7 +706,8 @@ private fun StatusCheck(modifier: Modifier, ok: Boolean, title: String, detail:
+ /** One tap-to-toggle tile: shown (green, ticked) or hidden. */
+ @Composable
+ private fun OverlayToggle(label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+-    Surface(modifier.heightIn(min = 48.dp).clickable(onClick = onClick),
++    // Shorter than the usual 48 dp so "Start with the tablet" fits below all the toggles.
++    Surface(modifier.heightIn(min = 38.dp).clickable(onClick = onClick),
+         color = if (on) Color(0xFF12301F) else Color(0xFF111A23),
+         shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+         border = androidx.compose.foundation.BorderStroke(1.dp, if (on) Color(0xFF2F7A55) else Color(0xFF2A3A4B))) {
