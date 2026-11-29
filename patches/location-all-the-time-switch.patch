@@ -1,5 +1,5 @@
 diff --git a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
-index 1004c29..031f5c4 100644
+index 1004c29..17f2afe 100644
 --- a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
 +++ b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
 @@ -242,11 +242,13 @@ fun ConfigurationPage(viewModel: ConfigurationViewModel) {
@@ -17,7 +17,7 @@ index 1004c29..031f5c4 100644
                          onDirCon = viewModel::onDirConEnabledClicked, onShifters = viewModel::setShowShifters,
                          onDialog = { dialog = it }, onAdvanced = { advanced = true }, onStartOverlay = viewModel::startOverlay)
                  }
-@@ -402,6 +404,38 @@ private fun SettingSwitch(label: String, checked: Boolean, onChange: (Boolean) -
+@@ -402,6 +404,43 @@ private fun SettingSwitch(label: String, checked: Boolean, onChange: (Boolean) -
      }
  }
  
@@ -43,11 +43,16 @@ index 1004c29..031f5c4 100644
 +            OneLineText("Location allowed all the time", Modifier.weight(1f), Color(0xFFB4C2D1))
 +        }
 +    } else {
-+        Button(onAllow, Modifier.fillMaxWidth().height(48.dp),
-+            shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF52728F)),
-+            colors = ButtonDefaults.buttonColors(backgroundColor = Color(0xFF2A4056), contentColor = Color(0xFFE6F3FF)),
-+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
++        // Set apart from the pairing buttons above: it opens an Android permission page rather than
++        // a Grupetto screen, so it is a smaller outlined button in the warning color.
++        Spacer(Modifier.height(8.dp))
++        OutlinedButton(onAllow, Modifier.heightIn(min = 40.dp),
++            shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
++            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFBBF24)),
++            colors = ButtonDefaults.outlinedButtonColors(backgroundColor = Color.Transparent, contentColor = Color(0xFFFBBF24)),
++            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
++            Icon(Icons.Filled.Info, contentDescription = null, Modifier.size(18.dp))
++            Spacer(Modifier.width(8.dp))
 +            OneLineText("Allow all the time location for reconnecting devices", weight = FontWeight.SemiBold)
 +        }
 +    }
@@ -56,7 +61,7 @@ index 1004c29..031f5c4 100644
  private fun displayMetric(value: Float, decimals: Int = 0): String =
      if (value.isFinite()) String.format(java.util.Locale.US, "%.$decimals" + "f", value) else "—"
  
-@@ -611,9 +645,11 @@ private fun HeartRateManagerDialog(
+@@ -611,9 +650,11 @@ private fun HeartRateManagerDialog(
  private fun BasicSettings(
      modifier: Modifier, isTread: Boolean, bike: com.spop.poverlay.control.ControlState, appConnected: Boolean, overlayRunning: Boolean,
      ble: Boolean, dircon: Boolean, timer: Boolean, boot: Boolean, shifters: Boolean,
@@ -68,7 +73,7 @@ index 1004c29..031f5c4 100644
      onBle: (Boolean) -> Unit, onDirCon: (Boolean) -> Unit, onShifters: (Boolean) -> Unit,
      onDialog: (String) -> Unit, onAdvanced: () -> Unit, onStartOverlay: () -> Unit,
  ) {
-@@ -678,6 +714,9 @@ private fun BasicSettings(
+@@ -678,6 +719,9 @@ private fun BasicSettings(
                  SensorSummary("Power meter (optional)", powerMeter ?: "None · using the bike's power",
                      meterWatts?.let { "${it.coerceAtLeast(0)} W" } ?: "—", Color(0xFFFBBF24))
                  TileActionButton(if (powerMeter == null) "Pair a power meter" else "Power meters", { onDialog("power") })
