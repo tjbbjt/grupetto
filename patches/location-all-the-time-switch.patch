@@ -1,11 +1,11 @@
 diff --git a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
-index 1004c29..17f2afe 100644
+index 838a1c0..8bb709d 100644
 --- a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
 +++ b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
-@@ -242,11 +242,13 @@ fun ConfigurationPage(viewModel: ConfigurationViewModel) {
-                     }
+@@ -250,11 +250,13 @@ fun ConfigurationPage(viewModel: ConfigurationViewModel) {
                  } else {
-                     BasicSettings(Modifier.weight(2f), viewModel.isTread, bike, appConnected, running, ble, dircon, timer, boot, showShifters,
+                     BasicSettings(Modifier.weight(2f), viewModel.isTread, bike, appConnected, running, ble, dircon, ant,
+                         viewModel.antPlusSupported, timer, boot, showShifters,
 +                        background,
                          overlayItems, OverlayItem.forDevice(viewModel.isTread, viewModel.calibrationSupported),
                          hr?.let { it.name ?: it.address }, bpm, meter?.let { it.name ?: it.address }, externalWatts?.watts,
@@ -14,10 +14,10 @@ index 1004c29..17f2afe 100644
 -                        onBoot = viewModel::onAutoStartOnBootClicked, onBle = viewModel::onBleTxEnabledClicked,
 +                        onBoot = viewModel::onAutoStartOnBootClicked, onBackgroundLocation = viewModel::onAllowLocationAllTheTimeClicked,
 +                        onBle = viewModel::onBleTxEnabledClicked,
-                         onDirCon = viewModel::onDirConEnabledClicked, onShifters = viewModel::setShowShifters,
-                         onDialog = { dialog = it }, onAdvanced = { advanced = true }, onStartOverlay = viewModel::startOverlay)
+                         onDirCon = viewModel::onDirConEnabledClicked, onAnt = viewModel::onAntPlusTxEnabledClicked,
+                         onShifters = viewModel::setShowShifters, onDialog = { dialog = it }, onAdvanced = { advanced = true }, onStartOverlay = viewModel::startOverlay)
                  }
-@@ -402,6 +404,43 @@ private fun SettingSwitch(label: String, checked: Boolean, onChange: (Boolean) -
+@@ -423,6 +425,43 @@ private fun SettingSwitch(label: String, checked: Boolean, onChange: (Boolean) -
      }
  }
  
@@ -61,19 +61,19 @@ index 1004c29..17f2afe 100644
  private fun displayMetric(value: Float, decimals: Int = 0): String =
      if (value.isFinite()) String.format(java.util.Locale.US, "%.$decimals" + "f", value) else "—"
  
-@@ -611,9 +650,11 @@ private fun HeartRateManagerDialog(
+@@ -632,9 +671,11 @@ private fun HeartRateManagerDialog(
  private fun BasicSettings(
      modifier: Modifier, isTread: Boolean, bike: com.spop.poverlay.control.ControlState, appConnected: Boolean, overlayRunning: Boolean,
-     ble: Boolean, dircon: Boolean, timer: Boolean, boot: Boolean, shifters: Boolean,
+     ble: Boolean, dircon: Boolean, ant: Boolean, antSupported: Boolean, timer: Boolean, boot: Boolean, shifters: Boolean,
 +    backgroundLocation: Boolean,
      overlayItems: Set<OverlayItem>, itemsForDevice: List<OverlayItem>,
      heartRateMonitor: String?, bpm: Int?, powerMeter: String?, meterWatts: Int?, bikeReporting: Boolean,
      onOverlayItem: (OverlayItem, Boolean) -> Unit, onTimer: (Boolean) -> Unit, onBoot: (Boolean) -> Unit,
 +    onBackgroundLocation: () -> Unit,
-     onBle: (Boolean) -> Unit, onDirCon: (Boolean) -> Unit, onShifters: (Boolean) -> Unit,
+     onBle: (Boolean) -> Unit, onDirCon: (Boolean) -> Unit, onAnt: (Boolean) -> Unit, onShifters: (Boolean) -> Unit,
      onDialog: (String) -> Unit, onAdvanced: () -> Unit, onStartOverlay: () -> Unit,
  ) {
-@@ -678,6 +719,9 @@ private fun BasicSettings(
+@@ -703,6 +744,9 @@ private fun BasicSettings(
                  SensorSummary("Power meter (optional)", powerMeter ?: "None · using the bike's power",
                      meterWatts?.let { "${it.coerceAtLeast(0)} W" } ?: "—", Color(0xFFFBBF24))
                  TileActionButton(if (powerMeter == null) "Pair a power meter" else "Power meters", { onDialog("power") })
