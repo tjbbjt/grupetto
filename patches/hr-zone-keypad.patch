@@ -1,5 +1,5 @@
 diff --git a/app/src/androidTest/java/com/spop/poverlay/HeartRateZoneSettingsTest.kt b/app/src/androidTest/java/com/spop/poverlay/HeartRateZoneSettingsTest.kt
-index 5c18376..f0c4ae5 100644
+index 5c18376..2e3378d 100644
 --- a/app/src/androidTest/java/com/spop/poverlay/HeartRateZoneSettingsTest.kt
 +++ b/app/src/androidTest/java/com/spop/poverlay/HeartRateZoneSettingsTest.kt
 @@ -17,7 +17,7 @@ import org.junit.Test
@@ -34,6 +34,18 @@ index 5c18376..f0c4ae5 100644
      }
  
      @Test fun boundariesWrapIntoTwoRowsOnNarrowDialogsAndStayInOneRowWhenWide() {
+@@ -45,6 +54,11 @@ class HeartRateZoneSettingsTest {
+         assertEquals(bounds("1 to 2").top, bounds("2 to 3").top, 0f)
+         assertEquals(bounds("3 to 4").top, bounds("4 to 5").top, 0f)
+         assertTrue(bounds("3 to 4").top >= bounds("1 to 2").bottom)
++        // Picking a boundary shows the keypad; on a narrow dialog its keys wrap and stay usable.
++        compose.onNodeWithText("1 to 2").performClick()
++        listOf("1", "0", "Del", "Done").forEach {
++            compose.onNodeWithTag("zoneKey_$it").assertIsDisplayed().assertWidthIsAtLeast(48.dp)
++        }
+         compose.runOnIdle { width.value = 560.dp }
+         val firstTop = bounds("1 to 2").top
+         listOf("2 to 3", "3 to 4", "4 to 5").forEach {
 diff --git a/app/src/main/java/com/spop/poverlay/HeartRateZoneMath.kt b/app/src/main/java/com/spop/poverlay/HeartRateZoneMath.kt
 new file mode 100644
 index 0000000..74eda47
@@ -64,7 +76,7 @@ index 0000000..74eda47
 +    }
 +}
 diff --git a/app/src/main/java/com/spop/poverlay/HeartRateZoneSettings.kt b/app/src/main/java/com/spop/poverlay/HeartRateZoneSettings.kt
-index c2f33a6..f2c7f20 100644
+index c2f33a6..8c0bfdf 100644
 --- a/app/src/main/java/com/spop/poverlay/HeartRateZoneSettings.kt
 +++ b/app/src/main/java/com/spop/poverlay/HeartRateZoneSettings.kt
 @@ -1,16 +1,34 @@
@@ -105,7 +117,7 @@ index c2f33a6..f2c7f20 100644
  @Composable
  internal fun HeartRateZoneSettings(stored: List<Int?>, onChange: (List<Int?>) -> Unit) {
      Text("Zone boundaries (bpm)", fontWeight = FontWeight.SemiBold)
-@@ -18,22 +36,111 @@ internal fun HeartRateZoneSettings(stored: List<Int?>, onChange: (List<Int?>) ->
+@@ -18,22 +36,123 @@ internal fun HeartRateZoneSettings(stored: List<Int?>, onChange: (List<Int?>) ->
      val values = remember(stored) {
          mutableStateListOf(*stored.map { it?.toString() ?: "" }.toTypedArray())
      }
@@ -178,31 +190,43 @@ index c2f33a6..f2c7f20 100644
 +                                if (selected) BlinkingCursor()
 +                            }
 +                        }
++                    }
++                }
++            }
++        }
++    }
++    if (selectedIndex >= 0) {
++        // One row on a wide dialog; on narrower ones the keys wrap so each stays a usable size.
++        BoxWithConstraints(Modifier.fillMaxWidth()) {
++            val perRow = when {
++                maxWidth >= 560.dp -> 12
++                maxWidth >= 320.dp -> 6
++                else -> 4
++            }
++            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
++                listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "Del", "Done").chunked(perRow).forEach { row ->
++                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
++                        row.forEach { key ->
++                            Box(
++                                Modifier.weight(1f).height(44.dp)
++                                    .testTag("zoneKey_$key")
++                                    .border(1.dp, IdleBorder, RoundedCornerShape(8.dp))
++                                    .clickable {
++                                        when (key) {
++                                            "Del" -> backspace()
++                                            "Done" -> commit(selectedIndex)
++                                            else -> typeDigit(key[0])
++                                        }
++                                    },
++                                contentAlignment = Alignment.Center,
++                            ) { Text(key, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
++                        }
                      }
                  }
              }
          }
      }
-+    if (selectedIndex >= 0) {
-+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-+            listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "Del", "Done").forEach { key ->
-+                Box(
-+                    Modifier.weight(1f).height(44.dp)
-+                        .testTag("zoneKey_$key")
-+                        .border(1.dp, IdleBorder, RoundedCornerShape(8.dp))
-+                        .clickable {
-+                            when (key) {
-+                                "Del" -> backspace()
-+                                "Done" -> commit(selectedIndex)
-+                                else -> typeDigit(key[0])
-+                            }
-+                        },
-+                    contentAlignment = Alignment.Center,
-+                ) { Text(key, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
-+            }
-+        }
-+    }
-+}
+ }
 +
 +/** A text cursor that blinks once a second, shown after the digits of the box being edited. */
 +@Composable
@@ -223,7 +247,7 @@ index c2f33a6..f2c7f20 100644
 +        ),
 +    )
 +    Box(Modifier.padding(start = 2.dp).width(2.dp).height(26.dp).alpha(alpha).background(SelectedBorder))
- }
++}
 diff --git a/app/src/test/java/com/spop/poverlay/HeartRateZoneMathTest.kt b/app/src/test/java/com/spop/poverlay/HeartRateZoneMathTest.kt
 new file mode 100644
 index 0000000..7d0742b
