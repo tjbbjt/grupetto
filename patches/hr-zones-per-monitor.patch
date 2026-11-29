@@ -1,5 +1,5 @@
 diff --git a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
-index 1004c29..352283b 100644
+index 1004c29..f8e5607 100644
 --- a/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
 +++ b/app/src/main/java/com/spop/poverlay/ConfigurationPage.kt
 @@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.CheckCircle
@@ -18,7 +18,7 @@ index 1004c29..352283b 100644
 -                HeartRateManager.setHeartRateZones(values[0], values[1], values[2], values[3])
 +            val owner by HeartRateManager.zoneOwner.collectAsStateWithLifecycle()
 +            val ownerName = savedDevices.firstOrNull { it.address == owner }?.let { it.name ?: it.address }
-+            Text(if (ownerName != null) "Heart rate zones for $ownerName" else "Heart rate zones",
++            Text(if (ownerName != null) "Heart rate zones for $ownerName" else "Heart rate zones (default, no monitor connected)",
 +                fontWeight = FontWeight.SemiBold, color = Color(0xFF7DD3FC))
 +            Spacer(Modifier.height(8.dp))
 +            // A different monitor gets a fresh editor: an edit in progress is dropped rather than
